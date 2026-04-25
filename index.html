@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>萌宠连连看</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <div class="game-container">
+            <header class="game-header">
+                <h1>🎮 萌宠连连看</h1>
+                <div class="game-info">
+                    <div class="info-item">
+                        <span class="label">关卡</span>
+                        <span class="value">{{ currentLevel }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">分数</span>
+                        <span class="value">{{ score }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">时间</span>
+                        <span class="value" :class="{ 'time-warning': timeLeft <= 10 }">{{ formatTime(timeLeft) }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">步数</span>
+                        <span class="value">{{ steps }}</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="game-controls">
+                <button @click="startGame" class="btn btn-primary">开始游戏</button>
+                <button @click="shuffleBoard" class="btn btn-secondary" :disabled="!gameStarted">洗牌</button>
+                <button @click="showHint" class="btn btn-warning" :disabled="!gameStarted || hints <= 0">
+                    提示 ({{ hints }})
+                </button>
+                <button @click="resetGame" class="btn btn-danger">重置</button>
+            </div>
+
+            <div class="game-board-container">
+                <canvas id="gameCanvas" :width="canvasWidth" :height="canvasHeight"></canvas>
+            </div>
+
+            <div class="game-status" v-if="gameWon || gameLost">
+                <div class="status-content">
+                    <h2 v-if="gameWon">🎉 恭喜过关！</h2>
+                    <h2 v-else>💔 游戏结束</h2>
+                    <p>关卡: {{ currentLevel }} | 分数: {{ score }} | 步数: {{ steps }}</p>
+                    <button @click="nextLevel" class="btn btn-success" v-if="gameWon">下一关</button>
+                    <button @click="startGame" class="btn btn-primary" v-else>重新开始</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.min.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
