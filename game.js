@@ -304,24 +304,41 @@ new Vue({
                 }
             }
             
+            // 检查是否可以通过某个格子
+            // 规则：可以通过空格子(0)、边界、或者目标格子
+            const canPass = (r, c) => {
+                // 检查边界
+                if (!this.isValidMove(r, c)) return false;
+                // 空格子或边界可以通过
+                if (this.board[r][c] === 0) return true;
+                // 目标格子可以到达
+                if (r === r2 && c === c2) return true;
+                // 其他有图案的格子不能通过
+                return false;
+            };
+            
             // 从起点的四个方向开始
             for (let d = 0; d < 4; d++) {
                 const nr = r1 + directions[d].dr;
                 const nc = c1 + directions[d].dc;
                 
-                if (this.isValidMove(nr, nc)) {
-                    queue.push({
-                        r: nr,
-                        c: nc,
-                        dir: d,
-                        turns: 0,
-                        path: [{ r: r1, c: c1 }, { r: nr, c: nc }]
-                    });
-                    visited[nr][nc][d] = 0;
-                    
+                // 只有可以通过的格子才加入队列
+                if (canPass(nr, nc)) {
                     // 检查是否到达目标
                     if (nr === r2 && nc === c2) {
                         return [{ r: r1, c: c1 }, { r: r2, c: c2 }];
+                    }
+                    
+                    // 只有空格子才能加入队列继续搜索
+                    if (this.board[nr][nc] === 0) {
+                        queue.push({
+                            r: nr,
+                            c: nc,
+                            dir: d,
+                            turns: 0,
+                            path: [{ r: r1, c: c1 }, { r: nr, c: nc }]
+                        });
+                        visited[nr][nc][d] = 0;
                     }
                 }
             }
@@ -343,7 +360,7 @@ new Vue({
                     if (newTurns > 2) continue;
                     
                     // 检查是否可以移动
-                    if (!this.isValidMove(nr, nc)) continue;
+                    if (!canPass(nr, nc)) continue;
                     
                     // 检查是否有更优的路径（更少的拐弯）
                     if (visited[nr][nc][d] <= newTurns) continue;
