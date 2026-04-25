@@ -113,6 +113,8 @@ new Vue({
         // 开始游戏
         startGame() {
             this.initAudio();
+            // 重置时间为当前关卡的时间
+            this.timeLeft = Math.max(30, 60 - (this.currentLevel - 1) * 5);
             this.resetGameState();
             this.initializeBoard();
             this.startTimer();
@@ -603,6 +605,8 @@ new Vue({
         // 渲染游戏
         render() {
             const canvas = document.getElementById('gameCanvas');
+            if (!canvas) return;
+            
             const ctx = canvas.getContext('2d');
             
             // 清除画布
@@ -612,11 +616,19 @@ new Vue({
             ctx.fillStyle = '#edf2f7';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
             
+            // 检查游戏板是否初始化
+            if (!this.board || this.board.length === 0) {
+                return;
+            }
+            
             // 绘制格子
             for (let r = 1; r <= this.rows; r++) {
                 for (let c = 1; c <= this.cols; c++) {
                     const x = this.padding + c * this.tileSize;
                     const y = this.padding + r * this.tileSize;
+                    
+                    // 安全访问 board 数组
+                    if (!this.board[r]) continue;
                     const value = this.board[r][c];
                     
                     if (value === 0) {
